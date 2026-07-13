@@ -134,6 +134,27 @@ return a fallback state instead of a confident verdict.
 FC.2 honesty principle applied to missing data.
 **Implication:** A natural place to add graded confidence later ("less sure — no hip data").
 
+### FC.28 — Length scaling is fit to what retailers ship, not to anthropometry
+**Decision:** Use a single length-per-inch-of-height scale (0.3) for both garment length
+(kurta, blouse, dress) and inseam (trousers, jeans). Biomechanics puts the real
+inseam-to-stature ratio closer to 0.45. We're keeping 0.3.
+**Rationale:** Retail charts in Indian fashion don't scale inseam with body height. Look at
+what the fixtures actually ship: Levi's men's straight jeans list a 32-inch inseam for
+every waist from 28 to 40. Snitch trousers list 29 for every waist from 28 to 38. H&M men's
+sweatpants span 27.6 to 29.1 inches from S to XXL. Retailers assume the shopper hems
+shorter or longer to taste, and price for it. If the math predicted a biomechanical inseam
+(~31 inches for a 5'10" woman), it would flag jeans as "runs short" that the retailer
+actually sells to tall women on purpose. Predicting a body ideal while ignoring what the
+shelf stocks is worse for the shopper than a mild under-correction.
+**Implication:** Length verdicts are calibrated against retailer catalogs, not against body
+science — the same call as FC.11 (ease from chart, not anthropometric norm). The bottoms
+tolerance (4-inch `looseBound`) absorbs residual prediction error inside typical stature
+bands, so the miss is verdict-quiet for the shopper.
+**Revisit when:** the local event log shows a clustered "recommended size but felt too
+short/long" fit-outcome pattern on jeans or trousers, especially at heights below 5'2" or
+above 5'11" where the miss could push past the 4-inch cushion. Then swap to a per-category
+scale (0.3 garment / ~0.45 inseam) with data to back it.
+
 ---
 
 ## 6. Verdict & UX
@@ -150,6 +171,15 @@ you wouldn't buy. Three tiers (not a binary) refuse a precision the data can't s
 reads "may work" with the bad axis named in the headline (and still flagged with a red dot
 in the per-axis breakdown), instead of blaring red. This makes "may work" do the honest
 work it's meant to — one off-axis isn't a veto.
+
+**Update (audit follow-up):** The strict-majority softening had a self-contradiction with
+the definition above. On a two-axis product (all bottoms, most tops) a physical squeeze
+gets outvoted by the length axis and reads "may work" — but the definition literally names
+*"a squeeze you wouldn't buy"* as `not recommended`. Restored the veto by tagging the
+squeeze branches in `analyzeWidth` with `severity: "blocking"` and having
+`recommendFromAxes` return `not_recommended` on any blocking axis, before the majority
+count. Non-squeeze poor axes (length runs long, hip loose) still go through the majority
+rule. The definition and the code now say the same thing.
 
 ### FC.15 — Recommend an action, don't describe a feeling
 **Decision:** Use recommendation language (recommended / may work / not recommended) rather

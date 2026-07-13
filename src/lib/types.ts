@@ -122,6 +122,16 @@ export interface AxisVerdict {
   diff: number;
   headline: string;
   detail: string;
+  /**
+   * When present, marks this axis as a hard failure that vetoes the
+   * recommendation tier regardless of how many other axes are fine.
+   * Set only on physical-squeeze branches in analyzeWidth (bust/waist
+   * garment narrower than the body by a real margin). FC.14 in
+   * PM_DECISIONS.md defines "not recommended" as "a squeeze you wouldn't
+   * buy" — the strict-majority tier rule alone couldn't reach that on
+   * two-axis products, so this severity marker restores it.
+   */
+  severity?: "blocking";
 }
 
 export interface SizeFit {

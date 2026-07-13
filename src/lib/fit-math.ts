@@ -147,6 +147,7 @@ function analyzeWidth(inputs: WidthInputs): AxisVerdict {
       status: "poor", diff: widthDiff,
       headline: "Waist too tight",
       detail: "Will be uncomfortable at the waist. Sizing up is recommended.",
+      severity: "blocking",
     };
     if (widthDiff < -0.5) return {
       status: "okay", diff: widthDiff,
@@ -208,6 +209,7 @@ function analyzeWidth(inputs: WidthInputs): AxisVerdict {
       detail: easeIsInferred
         ? `This size is meant for a ${bodyChart!.toFixed(0)}" ${lower}; you're ${inputs.userBody.toFixed(0)}". Will physically pull. Size up.`
         : `Garment ${lower} is ${garmentFlat!.toFixed(1)}", your ${lower} is ${inputs.userBody.toFixed(1)}". Will physically pull. Size up.`,
+      severity: "blocking",
     };
   }
 
@@ -351,13 +353,21 @@ function recommendFromAxes(axes: AxisVerdict[]): Recommendation {
   if (known.every((a) => a.status === "perfect" || a.status === "good")) {
     return "recommended";
   }
+  // Severity veto: a hard physical squeeze (bust/chest/waist too tight)
+  // always drops to not_recommended, regardless of majority. FC.14 in
+  // PM_DECISIONS.md defines "not recommended" as "a squeeze you wouldn't
+  // buy". The strict-majority softening below can't reach that on
+  // two-axis products (all bottoms, most tops) because a single squeeze
+  // never hits 50%. This check restores the original definition without
+  // re-blaring red on non-squeeze "poor" cases like length runs long.
+  if (known.some((a) => a.severity === "blocking")) return "not_recommended";
   // Strict majority of axes flagged poor: the size genuinely doesn't fit.
-  // Earlier versions tripped to not_recommended on ANY single poor axis,
-  // which over-blared red on cases like "bust good + waist good + length
-  // runs long" — 2 of 3 axes were fine and the user was being told to walk
-  // away. The fitName picks the worst axis as its headline, so the issue
-  // is still visible loud-and-clear; the chip just gets the softer
-  // may_work treatment when the bad axis is a minority.
+  // Softer than the original "any poor → not_rec" rule, which over-blared
+  // red on cases like "bust good + waist good + length runs long" — 2 of
+  // 3 axes were fine and the user was being told to walk away. The
+  // fitName still picks the worst axis as its headline, so the issue
+  // is visible loud-and-clear; the chip gets the softer may_work
+  // treatment when the bad axis is a minority and not a squeeze.
   const poorCount = known.filter((a) => a.status === "poor").length;
   if (poorCount * 2 > known.length) return "not_recommended";
   return "may_work";
