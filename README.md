@@ -151,9 +151,9 @@ npm run eval               # verdict regression suite (vitest)
 
 After `npm run build`, follow steps 3–7 of the **install** section above, pointing **Load unpacked** at the `dist/` folder.
 
-### Accuracy / testing
+### Regression suite
 
-`npm run eval` runs a golden-set regression suite under `eval/` that imports the real `computeFit` from `src/lib/fit-math.ts` and runs it against the 10 demo fixtures with locked-in expected verdicts (recommended size + tier). Flipping any expected value here fails loudly the next time someone touches the math or an adapter. Two cases lock in behaviour the README highlights: the AJIO Levi's "recommends size 28 for a 30-inch-waist body" real-world case, and the Flying Machine drop-shoulder tee "reads loose, not tight" ease-aware case. A coverage check ensures every fixture has at least one expectation.
+`npm run eval` runs a regression suite under `eval/` that imports the real `computeFit` from `src/lib/fit-math.ts` and runs it against the 10 demo fixtures with locked-in expected verdicts (recommended size + tier). Nine rows are snapshots of what the math currently produces — they catch regressions, not accuracy misses. Two rows are externally grounded: the AJIO Levi's "recommends size 28 for a 30-inch-waist body" case (anchored to a real return / exchange) and the Flying Machine drop-shoulder tee "reads loose, not tight" ease-aware case. Adapters are not exercised — fixtures are hand-transcribed, so a retailer redesign leaves this suite green. A coverage check ensures every fixture has at least one expectation. Inverting the snapshot-to-grounded ratio needs real `fit_outcome` data, which `src/lib/analytics.ts` already collects.
 
 ## Adding a new retailer
 

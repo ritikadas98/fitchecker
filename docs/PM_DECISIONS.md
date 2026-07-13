@@ -263,15 +263,19 @@ direct answer to "how accurate at scale?"
 garment, then refine from outcomes).
 
 ### FC.26 — Verdict eval harness (golden set)
-**Decision:** A regression test that runs the *real* fit math against the ten fixtures with
-authored expected verdicts (recommended size + tier).
-**Rationale:** Locks in the behaviours that matter (the Levi's 28 case, the ease-aware
-oversized-tee case) so an adapter or math change can't silently regress accuracy. The
-FitCheck analogue of a working eval.
-**Implication:** Imports the single fit-math source (never a copy); runnable via a script.
+**Decision:** A regression suite that runs the *real* fit math against the ten fixtures and
+asserts recommended size + tier for each row.
+**Rationale:** Locks in the behaviours that matter so a math change can't silently regress
+what's shipped. Fixtures are hand-transcribed and adapters are not exercised — a retailer
+redesign leaves this suite green (surfacing that is the extension-in-the-wild's job, via
+`extraction_attempted` failures in the event log).
+**Implication:** Imports the single fit-math source (never a copy); runnable via one script.
 **Status:** Shipped. `npm run eval`, vitest, 11 (fixture × profile × expected) rows across
-all 10 fixtures, 12/12 green. Two README-highlighted cases locked: Levi's 28-waist body →
-recommends 28; Flying Machine on a 36-inch chest → not flagged too tight.
+all 10 fixtures, 12/12 green. Nine rows are **snapshots** of what the math currently
+produces — they catch regressions, not errors. Two rows are **externally grounded**: the
+Levi's 28-waist case (anchored to a real return / exchange) and the Flying Machine
+ease-aware case. Inverting the snapshot-to-grounded ratio needs real `fit_outcome` data,
+which `src/lib/analytics.ts` already collects.
 
 ---
 
