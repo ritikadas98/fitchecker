@@ -2,7 +2,7 @@
 
 > Personalized clothing fit verdicts at the point of purchase, for Indian fashion shoppers on Myntra, AJIO, and H&M India.
 
-**[Live demo](https://fitcheck-demo.netlify.app)** · **[Install v0.6.0](https://github.com/ritikadas98/fitchecker/releases/latest)** · **[About this project](#about-this-project)**
+**[Live demo](https://fitcheck-demo.netlify.app)** · **[Install v0.7.0](https://github.com/ritikadas98/fitchecker/releases/latest)** · **[About this project](#about-this-project)**
 
 ![FitCheck side panel showing a "Perfect fit" verdict on a real H&M India product page](docs/screenshots/hero.png)
 
@@ -36,7 +36,7 @@ Open the [live demo](https://fitcheck-demo.netlify.app) and click through ten re
 
 Use the real extension on actual Myntra / AJIO / H&M India product pages:
 
-1. Download `fitcheck-0.6.0.zip` from the [latest release](https://github.com/ritikadas98/fitchecker/releases/latest).
+1. Download `fitcheck-0.7.0.zip` from the [latest release](https://github.com/ritikadas98/fitchecker/releases/latest).
 2. Unzip the archive anywhere on your machine.
 3. Open `chrome://extensions` in Chrome.
 4. Toggle **Developer mode** ON (top right).
