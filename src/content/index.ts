@@ -21,7 +21,9 @@ import type { ExtractionResult } from "../lib/types";
 // confirm which build is actually running on a given page. If chrome
 // caches an older bundle, this is the canonical answer to "which version
 // am I running?".
-const FITCHECK_VERSION = "0.7.0";
+// Injected by Vite from package.json (see vite.config.ts) rather than
+// hardcoded, so it cannot drift from the manifest the way it did in 0.6.0.
+const FITCHECK_VERSION = __FITCHECK_VERSION__;
 console.log(`[FitCheck] content script v${FITCHECK_VERSION} loaded on ${location.hostname}`);
 
 let lastUrl = "";

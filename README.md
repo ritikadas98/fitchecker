@@ -146,14 +146,22 @@ npm install
 npm run build              # extension build → dist/
 npm run build:demo         # standalone demo build → demo-dist/
 npm run dev:demo           # local dev server for the demo on port 5174
-npm run eval               # verdict regression suite (vitest)
+npm run eval               # regression suites (vitest)
+npm run package            # eval → build → fitcheck-<version>.zip for a release
 ```
+
+The version lives in **one** place: `package.json`. `vite.config.ts` injects it into the
+generated manifest and into the content script's `[FitCheck] content script v…` log, and
+`npm run package` refuses to build a zip if the two ever disagree. Bump `package.json`,
+run `npm run package`, tag, upload — nothing else to keep in step.
 
 After `npm run build`, follow steps 3–7 of the **install** section above, pointing **Load unpacked** at the `dist/` folder.
 
 ### Regression suite
 
-`npm run eval` runs a regression suite under `eval/` that imports the real `computeFit` from `src/lib/fit-math.ts` and runs it against the 10 demo fixtures with locked-in expected verdicts (recommended size + tier). Nine rows are snapshots of what the math currently produces — they catch regressions, not accuracy misses. Two rows are externally grounded: the AJIO Levi's "recommends size 28 for a 30-inch-waist body" case (anchored to a real return / exchange) and the Flying Machine drop-shoulder tee "reads loose, not tight" ease-aware case. Adapters are not exercised — fixtures are hand-transcribed, so a retailer redesign leaves this suite green. A coverage check ensures every fixture has at least one expectation. Inverting the snapshot-to-grounded ratio needs real `fit_outcome` data, which `src/lib/analytics.ts` already collects.
+`npm run eval` runs a regression suite under `eval/` that imports the real `computeFit` from `src/lib/fit-math.ts` and runs it against the 10 demo fixtures with locked-in expected verdicts (recommended size + tier). Nine rows are snapshots of what the math currently produces — they catch regressions, not accuracy misses. Two rows are externally grounded: the AJIO Levi's "recommends size 28 for a 30-inch-waist body" case (anchored to a real return / exchange) and the Flying Machine drop-shoulder tee "reads loose, not tight" ease-aware case. Adapter *parsing* is not exercised — fixtures are hand-transcribed, so a retailer redesign leaves this suite green. A coverage check ensures every fixture has at least one expectation. Inverting the snapshot-to-grounded ratio needs real `fit_outcome` data, which `src/lib/analytics.ts` already collects.
+
+A second suite (`eval/adapter-matching.test.ts`) covers adapter **URL matching** — the first gate in the pipeline, and the one that fails silently. When `matches()` rejects a URL, no adapter runs, the content script reports `no_pdp`, and the panel renders its not-a-PDP state: a blank panel with no error to debug. That is how 0.6.0 shipped without Myntra order-history support. The suite pins real URL shapes for all three retailers — canonical PDPs, Myntra order-history PDPs (`/<id>?orderId=…&size=M`), listing pages, an unsupported retailer, and malformed input — plus a check that no URL is claimed by two adapters.
 
 ## Adding a new retailer
 

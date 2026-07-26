@@ -15,11 +15,18 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
   plugins: [react()],
   root: "demo",
   base: "./",
+  // The demo does not currently import the content script, but it does
+  // reach into ../src/*. Defining this here means it keeps building if it
+  // ever pulls in a module that references the version fingerprint.
+  define: {
+    __FITCHECK_VERSION__: JSON.stringify(pkg.version),
+  },
   publicDir: path.resolve(__dirname, "public"),
   build: {
     outDir: path.resolve(__dirname, "demo-dist"),

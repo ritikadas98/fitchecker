@@ -12,7 +12,8 @@
     "dev:demo": "vite --config vite.config.demo.ts",
     "build:demo": "vite --config vite.config.demo.ts build",
     "preview:demo": "vite --config vite.config.demo.ts preview",
-    "eval": "vitest run"
+    "eval": "vitest run",
+    "package": "npm run eval && npm run build && node scripts/package.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
