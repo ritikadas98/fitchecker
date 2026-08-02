@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { send } from "../../lib/messages";
-import { record } from "../../lib/analytics";
+import { record, readEvents } from "../../lib/analytics";
 import { buildSilhouette } from "../../lib/silhouette";
 import type {
   AxisVerdict,
@@ -63,6 +63,49 @@ export function FitVerdict({ verdict, profile }: Props) {
       recommendedSize: verdict.recommendedSize,
     });
   }
+
+  /* ---- Seed calibration from a size the user has actually worn ------------
+     A size someone owns beats a size the maths guessed at, and order history
+     is the only signal available on a fresh install: the profile lives in
+     chrome.storage.local (FC.19), so a reinstall or a new machine wipes it,
+     while the retailer keeps the order forever. An exchange also resolves to
+     the size that was kept, so the history reflects what fit rather than what
+     was first ordered.
+
+     The local event log refines it when there is one: if the user has recorded
+     that this exact size did NOT fit, fall back to the recommendation. That
+     buffer is usually empty, which is precisely why it can't be the primary
+     source. The size stays editable in the calibration form either way. */
+  const purchasedSize = verdict.product.purchasedSize;
+  const [purchaseDidNotFit, setPurchaseDidNotFit] = useState(false);
+
+  useEffect(() => {
+    setPurchaseDidNotFit(false);
+    if (!purchasedSize) return;
+    let alive = true;
+    void readEvents()
+      .then((events) => {
+        if (!alive) return;
+        setPurchaseDidNotFit(
+          events.some(
+            (e) =>
+              e.kind === "fit_outcome" &&
+              e.site === verdict.product.site &&
+              e.size === purchasedSize &&
+              e.outcome !== "fit",
+          ),
+        );
+      })
+      .catch(() => {
+        /* Event log unreadable — fall through to seeding from the purchase. */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [purchasedSize, verdict.product.site]);
+
+  const seedFromPurchase = Boolean(purchasedSize) && !purchaseDidNotFit;
+  const calibrationSeedSize = seedFromPurchase ? (purchasedSize as string) : selectedSize;
 
   const fit = verdict.sizes.find((s) => s.size === selectedSize) ?? verdict.sizes[0];
   const rec = RECOMMENDATION_META[fit.recommendation];
@@ -237,14 +280,16 @@ export function FitVerdict({ verdict, profile }: Props) {
         )}
       </div>
 
-      {/* Calibrate-from-known-good entry point. When the user has a product
-          that they know fits, this seeds the profile from the retailer's
-          published body chart for the size that fit, instead of asking
-          for raw bust/waist/hip numbers most shoppers don't know. */}
+      {/* Calibrate-from-known-good entry point. Seeds the profile from the
+          retailer's published body chart rather than asking for raw
+          bust/waist/hip numbers most shoppers don't know. On an order-history
+          page it starts from the size actually purchased; elsewhere it starts
+          from the size on screen. Either way the form lets the user change it
+          before saving. */}
       {calibrating ? (
         <CalibrateProfile
           product={verdict.product}
-          initialSize={selectedSize}
+          initialSize={calibrationSeedSize}
           currentProfile={profile}
           onCancel={() => setCalibrating(false)}
           onSaved={() => setCalibrating(false)}
@@ -255,7 +300,9 @@ export function FitVerdict({ verdict, profile }: Props) {
           type="button"
           onClick={() => setCalibrating(true)}
         >
-          This fits me — set up my profile from it
+          {seedFromPurchase
+            ? `You bought size ${purchasedSize} — set up my profile from it`
+            : "This fits me — set up my profile from it"}
         </button>
       )}
     </div>

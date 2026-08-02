@@ -283,6 +283,24 @@ the "M."
 **Implication:** Scoped to supported-retailer products only (no measurement database). Reuses
 the existing extraction, `ParsedProduct.measurements`, and `Profile` shape — no schema change.
 
+### FC.29 — Seed calibration from order history, not from the recommendation
+**Decision:** On an order-history PDP, the calibration form (FC.24) starts from the size the
+user actually bought rather than the size the math recommends. A local `fit_outcome` (FC.25)
+saying that size did *not* fit overrides it; the size stays editable either way.
+**Rationale:** Seeding from our own recommendation is circular — it calibrates the profile
+against a guess the profile then validates. A size someone owns is ground truth. It also
+fixes an ordering problem: the profile lives in `chrome.storage.local` (FC.19), so a reinstall
+or a new machine wipes it, and the local event log is empty at exactly the moment calibration
+matters most — first run, no profile, user doesn't know their measurements. Order history is
+the only signal that is present on install one *and* survives a wipe, because it lives on the
+retailer. Exchanges help rather than hurt: the history resolves to the size that was kept, so
+it records what fit, not what was first ordered — the Levi's 30→28 case reads as "28".
+**Implication:** Order history becomes the bootstrap and the local log the refinement, which
+is the correct order given their lifetimes. No new UI: `CalibrateProfile` already renders a
+size `<select>`, so the change moves a default rather than adding a confirmation step. It also
+softens the FC.19 tradeoff — a profile that can be rebuilt from your orders is a profile you
+can afford to keep only on-device. Cross-device sync stays a v2 ask, but a cheaper one.
+
 ### FC.25 — Local fit-outcome feedback
 **Decision:** Add a "did it fit?" capture (fit / too tight / too loose) as a local
 `fit_outcome` event.
