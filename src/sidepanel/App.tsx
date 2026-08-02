@@ -97,6 +97,7 @@ export function App() {
         <Header onSettings={null} />
         <ProfileSetup
           existing={profile ?? undefined}
+          product={product}
           onCancel={editingProfile ? () => setEditingProfile(false) : undefined}
           onSaved={() => setEditingProfile(false)}
         />

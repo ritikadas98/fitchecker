@@ -48,7 +48,7 @@ interface Props {
  * Returns null if the chart has nothing usable for that size — caller can
  * disable save in that case.
  */
-function extractInferred(
+export function extractInferred(
   product: ParsedProduct,
   size: string,
 ): { upperBody?: number; waistInches?: number; hipInches?: number } | null {

@@ -638,3 +638,78 @@ button { font-family: inherit; cursor: pointer; }
   color: #7a8090;
   line-height: 1.4;
 }
+
+/* ---- Seed-from-a-garment shortcut on the setup screen -------------------
+   Leads the form when a supported product is on the tab: entering raw
+   bust/waist/hip is the activation bottleneck, and someone who doesn't know
+   theirs is the person who abandons. Styled as the primary path, with the
+   manual fields still directly below. */
+.seed-from-garment {
+  margin: 14px 0 4px;
+  padding: 14px;
+  background: #f4f7f2;
+  border: 1px solid #cdd6c6;
+  border-radius: 8px;
+}
+.seed-lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  line-height: 1.4;
+}
+.seed-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.seed-select {
+  flex: 0 0 auto;
+  min-width: 84px;
+  padding: 9px 10px;
+  font-size: 13px;
+  color: #1a1a1a;
+  background: #fff;
+  border: 1px solid #cdd0c6;
+  border-radius: 6px;
+}
+.seed-cta {
+  flex: 1 1 auto;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #38614a;
+  border: 1px solid #38614a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.seed-cta:hover { background: #2d4f3c; border-color: #2d4f3c; }
+.seed-help {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  color: #5f5e5a;
+  line-height: 1.45;
+}
+.seed-note {
+  margin: 9px 0 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #14532d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  border-radius: 4px;
+}
+/* Shown when no supported product is open — teaches the capability so the
+   user knows it exists next time, rather than only discovering it by luck. */
+.seed-hint {
+  margin: 14px 0 4px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5f5e5a;
+  background: #f9f9f7;
+  border: 1px dashed #cdd0c6;
+  border-radius: 8px;
+}

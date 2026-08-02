@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { setProfile } from "../../lib/storage";
 import { send } from "../../lib/messages";
-import type { BodyMeasurements, Gender, Profile } from "../../lib/types";
+import { extractInferred } from "./CalibrateProfile";
+import type { BodyMeasurements, Gender, ParsedProduct, Profile } from "../../lib/types";
 
 interface Props {
   existing?: Profile;
@@ -9,6 +10,9 @@ interface Props {
   onCancel?: () => void;
   /** When set, lock the gender toggle and start the form on this gender. */
   forcedGender?: Gender;
+  /** The product on the current tab, when there is one. Used to offer the
+   *  known-good-garment shortcut during onboarding — see below. */
+  product?: ParsedProduct;
 }
 
 /**
@@ -31,7 +35,7 @@ function snapshotForm(
   };
 }
 
-export function ProfileSetup({ existing, onSaved, onCancel, forcedGender }: Props) {
+export function ProfileSetup({ existing, onSaved, onCancel, forcedGender, product }: Props) {
   const initialGender: Gender = forcedGender ?? existing?.gender ?? "female";
   const [gender, setGender] = useState<Gender>(initialGender);
 
@@ -145,6 +149,55 @@ export function ProfileSetup({ existing, onSaved, onCancel, forcedGender }: Prop
     onSaved();
   }
 
+  /* ---- Shortcut: fill the form from a garment the user already owns -------
+     Asking for bust/waist/hip is the activation bottleneck (FC.22), and the
+     feature that removes it — calibrating from a size that fits (FC.24) —
+     used to live only on the verdict screen, which you cannot reach without a
+     profile. So the escape hatch was invisible at exactly the moment it was
+     needed. This surfaces it here, and leads with it when it is available:
+     someone who knows their measurements will type them anyway; someone who
+     doesn't is the one who abandons.
+
+     This fills the fields rather than saving, so a garment that only carries
+     some axes (a top has no waist) leaves the rest for the user instead of
+     writing a half-built profile. */
+  const chartSizes = product?.sizes ?? [];
+  const canSeed = Boolean(product) && chartSizes.length > 0 && !forcedGender;
+  const [seedSize, setSeedSize] = useState(
+    product?.purchasedSize && chartSizes.includes(product.purchasedSize)
+      ? product.purchasedSize
+      : chartSizes[0] ?? "",
+  );
+  const [seedNote, setSeedNote] = useState<string | null>(null);
+
+  function applySeed(): void {
+    if (!product) return;
+    const inferred = extractInferred(product, seedSize);
+    if (!inferred) {
+      setSeedNote(`This product's chart has no measurements for size ${seedSize}.`);
+      return;
+    }
+    if (product.gender !== gender) switchGender(product.gender);
+    const filled: string[] = [];
+    if (inferred.upperBody !== undefined) {
+      setUpperBody(String(inferred.upperBody));
+      filled.push(product.gender === "female" ? "bust" : "chest");
+    }
+    if (inferred.waistInches !== undefined) {
+      setWaist(String(inferred.waistInches));
+      filled.push("waist");
+    }
+    if (inferred.hipInches !== undefined) {
+      setHip(String(inferred.hipInches));
+      filled.push("hip");
+    }
+    setSeedNote(
+      filled.length
+        ? `Filled ${filled.join(", ")} from size ${seedSize}. Check it, add anything missing, then save.`
+        : `This product's chart has no measurements for size ${seedSize}.`,
+    );
+  }
+
   return (
     <div className="profile-setup">
       <h1 className="title">
@@ -153,6 +206,41 @@ export function ProfileSetup({ existing, onSaved, onCancel, forcedGender }: Prop
       <p className="subtitle">
         One-time setup. We&rsquo;ll use this on every supported store.
       </p>
+
+      {canSeed ? (
+        <div className="seed-from-garment">
+          <p className="seed-lead">
+            {product?.purchasedSize
+              ? `You bought size ${product.purchasedSize} of this. Start from it?`
+              : "Don't know your measurements? Start from a size that fits you."}
+          </p>
+          <div className="seed-row">
+            <select
+              className="seed-select"
+              value={seedSize}
+              onChange={(e) => { setSeedSize(e.target.value); setSeedNote(null); }}
+              aria-label="Size that fits you"
+            >
+              {chartSizes.map((sz) => (
+                <option key={sz} value={sz}>{sz}</option>
+              ))}
+            </select>
+            <button className="seed-cta" type="button" onClick={applySeed}>
+              Use this size
+            </button>
+          </div>
+          <p className="seed-help">
+            Reads this store&rsquo;s published body chart for that size. You can
+            edit anything below before saving.
+          </p>
+          {seedNote && <p className="seed-note">{seedNote}</p>}
+        </div>
+      ) : !existing ? (
+        <p className="seed-hint">
+          Don&rsquo;t know your measurements? Open a product on Myntra, AJIO or
+          H&amp;M India and you can set this up from a size you already own.
+        </p>
+      ) : null}
 
       <div className="field">
         <label className="field-label">Gender</label>
