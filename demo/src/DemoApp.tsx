@@ -99,13 +99,29 @@ export function DemoApp() {
 
       <footer className="demo-footer">
         <p>
-          This is a runnable demo. The real extension is on{" "}
-          <a href="https://github.com/ritikadas98/fitchecker" target="_blank" rel="noreferrer">
-            GitHub
-          </a>{" "}
-          — install it on Chrome to use it on actual Myntra, AJIO, and H&amp;M India product
-          pages.
+          This is a runnable demo against ten real product fixtures. The extension itself runs
+          on live Myntra, AJIO and H&amp;M India pages.
         </p>
+        {/* Points at /releases/latest rather than a pinned version, so a new release
+            is picked up here without an edit. */}
+        <div className="demo-actions">
+          <a
+            className="demo-btn demo-btn-primary"
+            href="https://github.com/ritikadas98/fitchecker/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Download the extension ↗
+          </a>
+          <a
+            className="demo-btn"
+            href="https://github.com/ritikadas98/fitchecker"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View the source ↗
+          </a>
+        </div>
       </footer>
     </div>
   );

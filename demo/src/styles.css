@@ -78,6 +78,58 @@ body {
   text-decoration: underline;
 }
 
+.demo-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+/* 44px tall so it is a real target on a touchscreen, not just a link. */
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.demo-btn:hover { background: #f6f6f6; border-color: #b9bec6; text-decoration: none; }
+.demo-btn-primary {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+  color: #fff;
+}
+.demo-btn-primary:hover { background: #16304f; border-color: #16304f; }
+
+/* ---------------------------------------------------------------------------
+   Keyboard focus for the demo shell. This file had no :focus rule at all, across
+   21 interactive elements — the tab switcher, the size buttons in each mock PDP,
+   and the footer links. The side panel got its ring in 0.8.1; this is the frame
+   around it, and it is the surface most people actually click first.
+   --------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid #1e3a5f;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* === Chrome window frame ========================================== */
 
 .chrome-window {
@@ -760,7 +812,10 @@ body {
   font-size: 14px;
   color: #282c3f;
   font-family: inherit;
-  outline: none;
+  /* No outline:none. This is a cosmetic copy of Myntra's pincode field, but it is
+     still a real <input> in the tab order — suppressing the ring meant a keyboard
+     user landed on it with nothing to see. It only shows on keyboard focus, so the
+     mock still looks like Myntra to everyone else. */
   padding: 4px 0;
 }
 .myntra-pincode::placeholder {
