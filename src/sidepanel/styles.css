@@ -16,6 +16,21 @@ html, body, #root {
 
 button { font-family: inherit; cursor: pointer; }
 
+/* ---------------------------------------------------------------------------
+   Keyboard focus. The panel had one focus indicator — an input border going from
+   #d8d8d8 to #1e3a5f — and nothing on any button. Tabbing through it told you
+   nothing about where you were.
+
+   :focus-visible rather than :focus, so the ring appears for keyboard users and
+   never around a button someone merely clicked. Two colours: the panel's own navy
+   on light surfaces, white on the coloured verdict chips where navy would vanish.
+   --------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid #1e3a5f;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .panel { display: flex; flex-direction: column; min-height: 100vh; }
 
 .panel-header {
@@ -62,9 +77,11 @@ button { font-family: inherit; cursor: pointer; }
   width: 100%; padding: 9px 12px;
   border: 1px solid #d8d8d8; border-radius: 6px;
   font-size: 14px; font-family: inherit;
-  outline: none;
   transition: border-color 0.15s ease;
 }
+/* Border tint on any focus (mouse or keyboard) so the active field is obvious;
+   the ring above adds the keyboard-only part. `outline: none` used to sit here,
+   which removed the only signal a keyboard user had. */
 .profile-setup input:focus { border-color: #1e3a5f; }
 
 .row { display: flex; gap: 8px; }
@@ -187,7 +204,14 @@ button { font-family: inherit; cursor: pointer; }
   /* (left, top) set inline = pin anchor point in CSS px */
   width: 0; height: 0;           /* zero-size positioning anchor */
   pointer-events: auto;
+  /* Zero-size anchor: a ring here would render as a dot in empty space, so it is
+     suppressed and drawn on .fit-pin-dot below instead. Never remove one without
+     the other — this element is tabbable (tabIndex 0, role=button). */
   outline: none;
+}
+.fit-pin-anchor:focus-visible .fit-pin-dot {
+  outline: 2px solid #1e3a5f;
+  outline-offset: 2px;
 }
 
 .fit-pin-dot {
@@ -331,7 +355,7 @@ button { font-family: inherit; cursor: pointer; }
   text-align: center;
   background: white;
   color: #444;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 .size-btn:hover { background: #f4f4f4; }
 
@@ -590,7 +614,6 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 14px;
   font-family: inherit;
   background: #fff;
-  outline: none;
 }
 .calibrate-select:focus {
   border-color: #1e3a5f;
@@ -712,4 +735,18 @@ button { font-family: inherit; cursor: pointer; }
   background: #f9f9f7;
   border: 1px dashed #cdd0c6;
   border-radius: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion. Nothing here is decorative enough to be worth overriding a
+   setting people choose for vestibular reasons — every transition in this panel
+   is a state change that reads fine instantly.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }

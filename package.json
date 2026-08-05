@@ -1,6 +1,6 @@
 {
   "name": "fitcheck-extension",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Browser extension for personalized clothing fit verdicts.",
   "type": "module",
