@@ -45,10 +45,18 @@ export function DemoApp() {
     <div className="demo-shell">
       <header className="demo-intro">
         <h1>FitCheck — Interactive Demo</h1>
-        <p>
-          Enter your measurements once. Click the tabs to compare fit across
-          10 products on Myntra, AJIO, and H&amp;M India.
-        </p>
+        {/* Kept short enough to hold one line at the 640px measure below. The
+            previous version named all three retailers and wrapped to two. */}
+        <p>Measure once, then compare fit across 10 real products.</p>
+        {/* /releases/latest, so a new release needs no edit here. */}
+        <a
+          className="demo-btn demo-btn-primary demo-intro-cta"
+          href="https://github.com/ritikadas98/fitchecker/releases/latest"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Download the extension ↗
+        </a>
       </header>
 
       <ChromeWindow activeTab={activeTab} onTabChange={setActiveTab}>
@@ -105,14 +113,6 @@ export function DemoApp() {
         {/* Points at /releases/latest rather than a pinned version, so a new release
             is picked up here without an edit. */}
         <div className="demo-actions">
-          <a
-            className="demo-btn demo-btn-primary"
-            href="https://github.com/ritikadas98/fitchecker/releases/latest"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Download the extension ↗
-          </a>
           <a
             className="demo-btn"
             href="https://github.com/ritikadas98/fitchecker"

@@ -106,29 +106,28 @@ body {
   text-decoration: none;
   transition: border-color 120ms ease, background 120ms ease;
 }
-/* Scoped under .demo-footer to outrank `.demo-footer a`, which sets a blue link
-   colour and an underline on hover. Unscoped, that rule won on specificity and
-   painted both buttons' labels bright blue — blue text on a near-black button. */
-.demo-footer .demo-btn { color: #1f2937; text-decoration: none; }
-.demo-footer .demo-btn:hover {
-  background: #f6f6f6;
-  border-color: #b9bec6;
-  text-decoration: none;
-}
+.demo-btn:hover { background: #f6f6f6; border-color: #b9bec6; }
+
+/* `.demo-footer a` sets a blue link colour and a hover underline, and beats a
+   single class on specificity — unscoped, it painted the button labels bright
+   blue. These two put the button back on top wherever it sits in the footer. */
+.demo-footer a.demo-btn { color: #1f2937; text-decoration: none; }
+.demo-footer a.demo-btn:hover { text-decoration: none; }
 /* Near-black rather than the brand navy. The page sits on a lilac-to-mint-to-cream
    gradient, so navy read as blue on blue — and it clashed with the blue text links
    already in this footer. Black has no hue to fight the background with, and it
    stays clear of the green/amber/red the verdict chips use for meaning. */
-.demo-footer .demo-btn-primary {
+.demo-btn-primary {
   background: #111827;
   border-color: #111827;
   color: #fff;
 }
-.demo-footer .demo-btn-primary:hover {
-  background: #000;
-  border-color: #000;
-  color: #fff;
-}
+.demo-btn-primary:hover { background: #000; border-color: #000; color: #fff; }
+.demo-footer a.demo-btn-primary { color: #fff; }
+
+/* The primary action sits under the subheading, where someone decides whether to
+   install — not at the foot of a page they may never reach. */
+.demo-intro-cta { margin-top: 14px; }
 
 /* ---------------------------------------------------------------------------
    Keyboard focus for the demo shell. This file had no :focus rule at all, across
