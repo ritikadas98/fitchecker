@@ -78,18 +78,23 @@ body {
   text-decoration: underline;
 }
 
+/* Stacked, not side by side: the download is the primary action and gets the top
+   line to itself rather than sharing a row with the thing it outranks. Equal width
+   so the pair reads as one block. */
 .demo-actions {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 /* 44px tall so it is a real target on a touchscreen, not just a link. */
 .demo-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 240px;
   min-height: 44px;
   padding: 11px 18px;
   border: 1px solid #d8d8d8;
@@ -101,13 +106,29 @@ body {
   text-decoration: none;
   transition: border-color 120ms ease, background 120ms ease;
 }
-.demo-btn:hover { background: #f6f6f6; border-color: #b9bec6; text-decoration: none; }
-.demo-btn-primary {
-  background: #1e3a5f;
-  border-color: #1e3a5f;
+/* Scoped under .demo-footer to outrank `.demo-footer a`, which sets a blue link
+   colour and an underline on hover. Unscoped, that rule won on specificity and
+   painted both buttons' labels bright blue — blue text on a near-black button. */
+.demo-footer .demo-btn { color: #1f2937; text-decoration: none; }
+.demo-footer .demo-btn:hover {
+  background: #f6f6f6;
+  border-color: #b9bec6;
+  text-decoration: none;
+}
+/* Near-black rather than the brand navy. The page sits on a lilac-to-mint-to-cream
+   gradient, so navy read as blue on blue — and it clashed with the blue text links
+   already in this footer. Black has no hue to fight the background with, and it
+   stays clear of the green/amber/red the verdict chips use for meaning. */
+.demo-footer .demo-btn-primary {
+  background: #111827;
+  border-color: #111827;
   color: #fff;
 }
-.demo-btn-primary:hover { background: #16304f; border-color: #16304f; }
+.demo-footer .demo-btn-primary:hover {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
 
 /* ---------------------------------------------------------------------------
    Keyboard focus for the demo shell. This file had no :focus rule at all, across
