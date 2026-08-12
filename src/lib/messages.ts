@@ -11,8 +11,16 @@ import type { ExtractionResult, FitVerdict, Profile } from "./types";
 export type Message =
   /** Content script -> background, after attempting to parse a PDP. */
   | { type: "PDP_PARSED"; result: ExtractionResult; tabUrl: string }
-  /** Background -> side panel, with the computed verdict (or extraction failure). */
-  | { type: "VERDICT"; verdict: FitVerdict | null; failure?: ExtractionResult }
+  /** Background -> side panel, with the computed verdict (or extraction failure).
+   *  tabUrl comes from the content script, which always knows its own location,
+   *  so the panel can name the page in a bug report without the extension
+   *  needing the "tabs" permission. */
+  | {
+      type: "VERDICT";
+      verdict: FitVerdict | null;
+      failure?: ExtractionResult;
+      tabUrl?: string;
+    }
   /** Side panel -> background, asking for the latest verdict for the active tab. */
   | { type: "REQUEST_VERDICT" }
   /** Side panel -> background, after the user saves their profile. */

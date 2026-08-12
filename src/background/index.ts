@@ -21,6 +21,9 @@ type TabState = {
   product?: ParsedProduct;
   verdict: FitVerdict | null;
   failure?: ExtractionResult;
+  /** Recorded from the content script's own location, so a bug report can name
+   *  the page without this extension asking for the "tabs" permission. */
+  tabUrl?: string;
 };
 const tabStates = new Map<number, TabState>();
 
@@ -44,7 +47,7 @@ onMessage("PDP_PARSED", async (msg, sender) => {
   });
 
   if (!msg.result.ok || !msg.result.product) {
-    tabStates.set(tabId, { verdict: null, failure: msg.result });
+    tabStates.set(tabId, { verdict: null, failure: msg.result, tabUrl: msg.tabUrl });
     pushVerdict(tabId);
     return;
   }
@@ -53,13 +56,13 @@ onMessage("PDP_PARSED", async (msg, sender) => {
   const profile = await getProfile();
   if (!profile) {
     // No profile yet — side panel will show its setup state when opened.
-    tabStates.set(tabId, { product, verdict: null });
+    tabStates.set(tabId, { product, verdict: null, tabUrl: msg.tabUrl });
     pushVerdict(tabId);
     return;
   }
 
   const verdict = computeFit(product, profile);
-  tabStates.set(tabId, { product, verdict });
+  tabStates.set(tabId, { product, verdict, tabUrl: msg.tabUrl });
 
   if (verdict) {
     await record({
@@ -84,6 +87,7 @@ onMessage("REQUEST_VERDICT", async () => {
     product: state?.product,
     verdict: state?.verdict ?? null,
     failure: state?.failure,
+    tabUrl: state?.tabUrl,
   };
 });
 
@@ -127,6 +131,7 @@ function pushVerdict(tabId: number): void {
       product: state?.product,
       verdict: state?.verdict ?? null,
       failure: state?.failure,
+      tabUrl: state?.tabUrl,
     })
     .catch(() => {
       // Side panel isn't open. That's fine — REQUEST_VERDICT will pull state when it opens.

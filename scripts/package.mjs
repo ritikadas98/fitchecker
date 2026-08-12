@@ -41,9 +41,39 @@ const zipPath = path.join(root, zipName);
 rmSync(zipPath, { force: true });
 
 // Zip the CONTENTS of dist/, not the directory itself, so manifest.json
-// lands at the archive root. -x '.*' drops .DS_Store and friends.
-execFileSync("zip", ["-rq", zipPath, ".", "-x", ".*"], { cwd: distDir, stdio: "inherit" });
+// lands at the archive root.
+//
+// `zip` is not installed on Windows, which is where this actually gets run, so
+// the script used to die with spawnSync ENOENT and no release could be built.
+// Try `zip` first (macOS/Linux, and -x '.*' drops .DS_Store and friends), then
+// fall back to PowerShell's Compress-Archive. No new dependency either way.
+function makeZip() {
+  try {
+    execFileSync("zip", ["-rq", zipPath, ".", "-x", ".*"], {
+      cwd: distDir,
+      stdio: "inherit",
+    });
+    return "zip";
+  } catch (err) {
+    if (err?.code !== "ENOENT") throw err;
+  }
+
+  execFileSync(
+    "powershell",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      // Trailing \* takes the contents rather than the folder itself.
+      `Compress-Archive -Path '${distDir}\\*' -DestinationPath '${zipPath}' -Force`,
+    ],
+    { stdio: "inherit" },
+  );
+  return "Compress-Archive";
+}
+
+const zipper = makeZip();
 
 const sizeMb = (statSync(zipPath).size / 1024 / 1024).toFixed(1);
-console.log(`✓ ${zipName} (${sizeMb} MB) — manifest version ${builtManifest.version}`);
+console.log(`✓ ${zipName} (${sizeMb} MB) via ${zipper} — manifest version ${builtManifest.version}`);
 console.log(`  Next: git tag ${pkg.version} && gh release create ${pkg.version} ${zipName}`);

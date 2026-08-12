@@ -53,3 +53,33 @@ export async function readEvents(): Promise<Event[]> {
 export async function clearEvents(): Promise<void> {
   await chrome.storage.local.remove(KEY);
 }
+
+/**
+ * Build a plain-text bug report the user can paste somewhere.
+ *
+ * The extension never calls out to the network, which is the whole point of it,
+ * so a "report this page" button cannot send anything. This is the honest
+ * version: assemble what we know, hand it to the user, and let them decide
+ * whether to pass it on.
+ *
+ * Deliberately contains no body measurements. Events carry sizes and outcomes,
+ * never the profile, so a user can paste this without sharing their bust or
+ * waist. Capped at the last 50 events so it stays pasteable.
+ */
+export async function buildReport(context?: {
+  tabUrl?: string;
+  reason?: string;
+}): Promise<string> {
+  const events = await readEvents();
+  return JSON.stringify(
+    {
+      fitcheck: chrome.runtime.getManifest().version,
+      generatedAt: new Date().toISOString(),
+      page: context?.tabUrl ?? "unknown",
+      failedBecause: context?.reason ?? null,
+      recentEvents: events.slice(-50),
+    },
+    null,
+    2,
+  );
+}

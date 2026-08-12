@@ -16,6 +16,9 @@ interface VerdictResponse {
   product?: ParsedProduct;
   verdict?: FitVerdictType | null;
   failure?: ExtractionResult;
+  /** The page the content script parsed. Used only to name the page in a
+   *  user-copied bug report. */
+  tabUrl?: string;
 }
 
 export function App() {
@@ -23,6 +26,7 @@ export function App() {
   const [product, setProduct] = useState<ParsedProduct | undefined>();
   const [verdict, setVerdict] = useState<FitVerdictType | null>(null);
   const [failure, setFailure] = useState<ExtractionResult | undefined>();
+  const [tabUrl, setTabUrl] = useState<string | undefined>();
   const [editingProfile, setEditingProfile] = useState(false);
 
   // Load profile on mount and subscribe to changes.
@@ -39,6 +43,7 @@ export function App() {
       setProduct(response?.product);
       setVerdict(response?.verdict ?? null);
       setFailure(response?.failure);
+      setTabUrl(response?.tabUrl);
     });
   };
 
@@ -57,6 +62,7 @@ export function App() {
       setProduct(m.product);
       setVerdict(m.verdict ?? null);
       setFailure(m.failure);
+      setTabUrl(m.tabUrl);
     };
     chrome.runtime.onMessage.addListener(listener);
     return () => chrome.runtime.onMessage.removeListener(listener);
@@ -161,7 +167,7 @@ export function App() {
   return (
     <div className="panel">
       <Header onSettings={() => setEditingProfile(true)} />
-      <Fallback failure={failure} product={product} />
+      <Fallback failure={failure} product={product} tabUrl={tabUrl} />
     </div>
   );
 }
