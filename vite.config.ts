@@ -25,5 +25,16 @@ export default defineConfig({
     __FITCHECK_VERSION__: JSON.stringify(pkg.version),
   },
   server: { port: 5173, strictPort: true, hmr: { port: 5173 } },
-  build: { outDir: "dist", emptyOutDir: true },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    // Vite emits <link rel="modulepreload"> hints for shared chunks. Chrome
+    // loads extension resources through a different path and declines them,
+    // logging "cross-world extension resource mismatch" plus a "preloaded but
+    // not used" warning for every chunk, every time the panel opens. Nothing
+    // breaks — the module tag fetches them a moment later — but the console
+    // fills with noise that looks like a fault. The panel is a handful of small
+    // local files, so the hints buy nothing here anyway.
+    modulePreload: false,
+  },
 });
