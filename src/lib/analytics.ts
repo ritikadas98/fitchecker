@@ -69,17 +69,21 @@ export async function clearEvents(): Promise<void> {
 export async function buildReport(context?: {
   tabUrl?: string;
   reason?: string;
+  /** How many recent events to include. Kept small for the prefilled-form URL,
+   *  which stops being reliable past roughly 8,000 characters. */
+  maxEvents?: number;
 }): Promise<string> {
   const events = await readEvents();
+  const keep = context?.maxEvents ?? 50;
   return JSON.stringify(
     {
       fitcheck: chrome.runtime.getManifest().version,
       generatedAt: new Date().toISOString(),
       page: context?.tabUrl ?? "unknown",
       failedBecause: context?.reason ?? null,
-      recentEvents: events.slice(-50),
+      recentEvents: events.slice(-keep),
     },
     null,
-    2,
+    keep <= 10 ? 0 : 2, // drop the pretty-printing when it has to fit in a URL
   );
 }

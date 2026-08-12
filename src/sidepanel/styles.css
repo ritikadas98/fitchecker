@@ -787,3 +787,25 @@ button { font-family: inherit; cursor: pointer; }
 .none-fit-title { margin: 0; font-size: 13px; font-weight: 600; color: #6b5420; }
 .none-fit-body { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: #6b6b6b; }
 .report-form-link { color: #1a1a1a; text-decoration: underline; }
+
+/* The failure screen's primary action. Styled as a real button because it is
+   the one thing we want the user to do from a page we could not read. */
+.report-block { margin-top: 12px; }
+.report-cta {
+  display: inline-block;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+}
+.report-cta:hover { background: #f4f4f4; }
+.report-help {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #8a8a8a;
+}

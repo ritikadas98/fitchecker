@@ -1,10 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { buildReport, record } from "../../lib/analytics";
 import type { ExtractionResult, ParsedProduct } from "../../lib/types";
 
-/** Where a copied report goes. A link the user chooses to open, so the
- *  extension still never calls out to the network on its own. */
-const REPORT_FORM_URL = "https://forms.gle/5CipZBzmf8nPnw8SA";
+/**
+ * The report form, opened prefilled.
+ *
+ * Google Forms accepts field values as query parameters, so the extension can
+ * hand the user a form that is already filled in and let them press Submit.
+ * That matters: the extension still sends nothing anywhere. Opening a tab is
+ * navigation the user asked for, not a call out to the network, so the rule
+ * this product is built on survives intact — and the user sees exactly what is
+ * being submitted before it goes.
+ */
+const REPORT_FORM =
+  "https://docs.google.com/forms/d/e/1FAIpQLScX7j0Ak4q_-s-eTzNjC1i4jlGuPNgOxgKQ_p5XLYAbicBQtw/viewform";
+const REPORT_FIELD = "entry.1591633300";
+
+/** The forms.gle short link. Only used where there is nothing to prefill: a
+ *  shortener drops query parameters on redirect, so it cannot carry the
+ *  answer and would open an empty form. */
+const REPORT_FORM_SHORT = "https://forms.gle/MQFWVfvbNqT91ikTA";
+
+/** Chrome stops handling very long URLs reliably somewhere above 8k. Stay well
+ *  under, and fall back to the empty form plus the clipboard when we exceed it. */
+const MAX_URL = 7500;
+
+function prefilledUrl(report: string): string | null {
+  const url = `${REPORT_FORM}?usp=pp_url&${REPORT_FIELD}=${encodeURIComponent(report)}`;
+  return url.length <= MAX_URL ? url : null;
+}
 
 interface Props {
   failure?: ExtractionResult;
@@ -74,69 +98,85 @@ export function Fallback({ failure, product, tabUrl }: Props) {
  * text is shown in a selectable box rather than silently failing.
  */
 function ReportPage({ tabUrl, reason }: { tabUrl?: string; reason?: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
-  const [text, setText] = useState("");
+  // Built on mount so the link has a real href before it is clicked. A button
+  // that assembles a URL and then navigates would be two interactions and would
+  // lose the browser's own "open in new tab" behaviour.
+  const [href, setHref] = useState<string | null>(null);
+  const [copied, setCopied] = useState<"idle" | "copied" | "manual">("idle");
+  const [full, setFull] = useState("");
 
-  async function onReport() {
-    void record({ kind: "fallback_action", action: "report_page" });
+  useEffect(() => {
+    let alive = true;
+    void buildReport({ tabUrl, reason, maxEvents: 10 }).then((short) => {
+      if (alive) setHref(prefilledUrl(short) ?? REPORT_FORM);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tabUrl, reason]);
+
+  async function onCopyFull() {
     const report = await buildReport({ tabUrl, reason });
-    setText(report);
+    setFull(report);
     try {
       await navigator.clipboard.writeText(report);
-      setState("copied");
+      setCopied("copied");
     } catch {
-      setState("manual");
+      setCopied("manual");
     }
   }
 
-  if (state === "copied") {
-    return (
-      <p className="fallback-note" role="status">
-        Copied.{" "}
-        <a
-          className="report-form-link"
-          href={REPORT_FORM_URL}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Paste it here
-        </a>{" "}
-        and I&rsquo;ll test this page.
-      </p>
-    );
-  }
-
-  if (state === "manual") {
-    return (
-      <div className="fallback-note">
-        <p>
-          Copy this and paste it{" "}
-          <a
-            className="report-form-link"
-            href={REPORT_FORM_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            into the form
-          </a>
-          :
-        </p>
-        <textarea
-          className="report-dump"
-          readOnly
-          rows={6}
-          value={text}
-          onFocus={(e) => e.currentTarget.select()}
-          aria-label="Bug report to copy"
-        />
-      </div>
-    );
-  }
-
   return (
-    <button className="report-link" onClick={() => void onReport()} type="button">
-      Copy a report for this page
-    </button>
+    <div className="report-block">
+      <a
+        className="report-cta"
+        href={href ?? REPORT_FORM}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => void record({ kind: "fallback_action", action: "report_page" })}
+      >
+        Report this page
+      </a>
+      <p className="report-help">
+        Opens a form that is already filled in. Nothing is sent until you press
+        submit.
+      </p>
+
+      {copied === "idle" && (
+        <button className="report-link" onClick={() => void onCopyFull()} type="button">
+          or copy the full report
+        </button>
+      )}
+      {copied === "copied" && (
+        <p className="fallback-note" role="status">
+          Full report copied.
+        </p>
+      )}
+      {copied === "manual" && (
+        <div className="fallback-note">
+          <p>
+            Copy this and paste it{" "}
+            <a
+              className="report-form-link"
+              href={REPORT_FORM_SHORT}
+              target="_blank"
+              rel="noreferrer"
+            >
+              into the form
+            </a>
+            :
+          </p>
+          <textarea
+            className="report-dump"
+            readOnly
+            rows={6}
+            value={full}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label="Bug report to copy"
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
