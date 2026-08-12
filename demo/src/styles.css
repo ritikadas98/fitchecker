@@ -1551,3 +1551,11 @@ body {
   grid-column: auto;
   aspect-ratio: 3 / 4;
 }
+
+/* Sits under the download button: the browser requirement belongs where the
+   download decision is made, not three scrolls further down. */
+.demo-browser-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #8a8a8a;
+}

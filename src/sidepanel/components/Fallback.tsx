@@ -34,8 +34,8 @@ interface Props {
   failure?: ExtractionResult;
   /** Set when the adapter DID extract a product but the fit math couldn't
    *  produce a verdict (e.g. chart missing the primary axis). Distinguishing
-   *  this from "not on a product page" prevents the misleading "Not on a
-   *  product page" copy when the user is clearly on one. */
+   *  this from "no clothing here" prevents that copy showing when the user is
+   *  plainly looking at a garment. */
   product?: ParsedProduct;
   /** The page this failure happened on, so a report can name it. */
   tabUrl?: string;
@@ -49,10 +49,10 @@ export function Fallback({ failure, product, tabUrl }: Props) {
     return (
       <div className="fallback">
         <div className="fallback-icon warn" aria-hidden>!</div>
-        <p className="fallback-title">Can't compute a fit for this product</p>
+        <p className="fallback-title">Can&rsquo;t work out a fit for this one</p>
         <p className="fallback-body">
-          We read the product page but the size chart is missing a measurement
-          we need (usually bust, waist, or length). Try a different product.
+          The size chart here is missing a measurement I need, usually bust,
+          waist or length. Try another item.
         </p>
         <ReportPage tabUrl={tabUrl} reason={failure?.reason} />
       </div>
@@ -64,9 +64,11 @@ export function Fallback({ failure, product, tabUrl }: Props) {
     return (
       <div className="fallback">
         <div className="fallback-icon" aria-hidden>○</div>
-        <p className="fallback-title">Not on a product page</p>
+        <p className="fallback-title">No clothing on this page</p>
         <p className="fallback-body">
-          Open a product on Myntra, Ajio, or H&amp;M India to get a fit verdict.
+          Open a shirt, dress, kurta or pair of jeans on Myntra, AJIO or H&amp;M
+          India and I&rsquo;ll check the size. Shoes, bags and watches aren&rsquo;t
+          sized this way, so those are skipped.
         </p>
       </div>
     );
@@ -185,17 +187,17 @@ function copyFor(reason?: ExtractionResult["reason"]): { title: string; body: st
     case "chart_was_image":
       return {
         title: "Couldn't read this size chart",
-        body: "This product's size guide is a picture rather than a table, so there are no numbers to read.",
+        body: "The size guide here is a picture rather than a table, so there are no numbers to read.",
       };
     case "no_size_chart_found":
       return {
         title: "No size chart on this page",
-        body: "We couldn't find a size chart for this product, so there is nothing to measure against.",
+        body: "There is no size chart on this page, so there is nothing to measure against.",
       };
     case "no_sizes_listed":
       return {
         title: "No sizes available",
-        body: "This product doesn't have selectable sizes — could be one-size or sold out.",
+        body: "This item has no sizes to choose from. It could be one-size, or sold out.",
       };
     case "unsupported_units":
       return {

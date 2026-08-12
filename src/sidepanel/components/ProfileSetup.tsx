@@ -237,8 +237,8 @@ export function ProfileSetup({ existing, onSaved, onCancel, forcedGender, produc
         </div>
       ) : !existing ? (
         <p className="seed-hint">
-          Don&rsquo;t know your measurements? Open a product on Myntra, AJIO or
-          H&amp;M India and you can set this up from a size you already own.
+          Don&rsquo;t know your measurements? Open any clothing item on Myntra,
+          AJIO or H&amp;M India and you can set this up from a size you already own.
         </p>
       ) : null}
 

@@ -57,6 +57,9 @@ export function DemoApp() {
         >
           Download the extension ↗
         </a>
+        {/* Named here because the download is the moment someone finds out the
+            hard way. Firefox and Safari do not implement the side panel API. */}
+        <p className="demo-browser-note">Chrome, Edge, Brave and other Chromium browsers</p>
       </header>
 
       <ChromeWindow activeTab={activeTab} onTabChange={setActiveTab}>
