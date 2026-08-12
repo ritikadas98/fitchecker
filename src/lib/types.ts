@@ -152,6 +152,13 @@ export interface SizeFit {
 export interface FitVerdict {
   product: ParsedProduct;
   recommendedSize: string;
+  /**
+   * True when not one size is a real fit. recommendedSize is then the CLOSEST
+   * available size, not a recommendation, and the UI must say so — telling
+   * someone to buy a garment that will not fit them is worse than telling
+   * them the shop does not make their size.
+   */
+  noneFit: boolean;
   sizes: SizeFit[];
   computedAt: string;
 }

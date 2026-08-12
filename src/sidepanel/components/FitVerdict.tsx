@@ -162,6 +162,21 @@ export function FitVerdict({ verdict, profile }: Props) {
         <span className="rec-label">{rec.label}</span>
       </div>
 
+      {/* Not one size works. Say that plainly instead of letting the size
+          above read as a recommendation — the shop's range is the problem,
+          and implying otherwise sends someone to buy a garment we already
+          know will not fit. */}
+      {verdict.noneFit && (
+        <div className="none-fit" role="status">
+          <p className="none-fit-title">No size here will fit you</p>
+          <p className="none-fit-body">
+            {verdict.recommendedSize} is the closest they make, and it still
+            misses. That is a gap in this shop&rsquo;s range, not in your
+            measurements.
+          </p>
+        </div>
+      )}
+
       {verdict.product.purchasedSize && (
         <div
           className={`purchase-callout ${

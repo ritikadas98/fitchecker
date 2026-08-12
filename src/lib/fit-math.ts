@@ -605,17 +605,53 @@ function fitForSize(
   };
 }
 
+/** Every body-fit axis present on a size. Length is left out on purpose: it is
+ *  a real axis but it does not decide which size to buy. */
+function widthAxes(s: SizeFit): AxisVerdict[] {
+  return [s.width, s.bust, s.waist, s.hip].filter(
+    (a): a is AxisVerdict => a !== undefined,
+  );
+}
+
+/** The worst miss across every axis. This is what "closest" has to mean once
+ *  nothing fits, because the size that matches one measurement perfectly can be
+ *  catastrophically wrong on another. */
+function worstMiss(s: SizeFit): number {
+  const axes = widthAxes(s);
+  if (axes.length === 0) return Number.POSITIVE_INFINITY;
+  return Math.max(...axes.map((a) => Math.abs(a.diff)));
+}
+
 function pickRecommended(sizes: SizeFit[]): string {
   const recOrder: Record<Recommendation, number> = {
     recommended: 0, may_work: 1, not_recommended: 2,
   };
+  // The tie-break used to rank by the primary axis alone, which loses whenever
+  // another axis is the one doing the damage. Two ways that showed up:
+  //
+  //   Kurta, 38in chest / 46in waist: nothing fits, so every size ties on tier.
+  //   S matched the chest exactly and won, and a 46in waist was told to buy a
+  //   small. The waist — the axis that vetoed every size — was never consulted.
+  //
+  //   Maxi dress, 38in bust: a 28in waist got L while a 30in waist got M. Bust
+  //   is the primary axis for a dress and it was identical across candidates,
+  //   so waist and hip decided nothing, and the smaller body got the bigger
+  //   dress.
+  //
+  // Ranking by the worst miss across every axis fixes both: the size we name is
+  // the one whose worst problem is smallest, whichever axis that problem is on.
+  const nothingFits = sizes.every((s) => s.recommendation === "not_recommended");
+  const order = new Map(sizes.map((s, i) => [s.size, i]));
   const sorted = [...sizes].sort((a, b) => {
     const r = recOrder[a.recommendation] - recOrder[b.recommendation];
     if (r !== 0) return r;
-    // Tie-break by smallest absolute primary-axis diff
-    const aDiff = Math.abs((a.width ?? a.bust)?.diff ?? 0);
-    const bDiff = Math.abs((b.width ?? b.bust)?.diff ?? 0);
-    return aDiff - bDiff;
+    const m = worstMiss(a) - worstMiss(b);
+    if (m !== 0) return m;
+    // Equally close. When nothing fits the body is usually past the end of the
+    // range, so name the larger of the two: a garment that is slightly too big
+    // can still be worn, one that is too small cannot.
+    if (nothingFits) return (order.get(b.size) ?? 0) - (order.get(a.size) ?? 0);
+    return (order.get(a.size) ?? 0) - (order.get(b.size) ?? 0);
   });
   return sorted[0]?.size ?? sizes[0].size;
 }
@@ -630,6 +666,7 @@ export function computeFit(product: ParsedProduct, profile: Profile): FitVerdict
   return {
     product,
     recommendedSize: pickRecommended(sizes),
+    noneFit: sizes.every((s) => s.recommendation === "not_recommended"),
     sizes,
     computedAt: new Date().toISOString(),
   };

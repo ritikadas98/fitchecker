@@ -2,6 +2,10 @@ import { useState } from "react";
 import { buildReport, record } from "../../lib/analytics";
 import type { ExtractionResult, ParsedProduct } from "../../lib/types";
 
+/** Where a copied report goes. A link the user chooses to open, so the
+ *  extension still never calls out to the network on its own. */
+const REPORT_FORM_URL = "https://forms.gle/5CipZBzmf8nPnw8SA";
+
 interface Props {
   failure?: ExtractionResult;
   /** Set when the adapter DID extract a product but the fit math couldn't
@@ -88,7 +92,16 @@ function ReportPage({ tabUrl, reason }: { tabUrl?: string; reason?: string }) {
   if (state === "copied") {
     return (
       <p className="fallback-note" role="status">
-        Copied. Paste it into the feedback form and I&rsquo;ll test this page.
+        Copied.{" "}
+        <a
+          className="report-form-link"
+          href={REPORT_FORM_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Paste it here
+        </a>{" "}
+        and I&rsquo;ll test this page.
       </p>
     );
   }
@@ -96,7 +109,18 @@ function ReportPage({ tabUrl, reason }: { tabUrl?: string; reason?: string }) {
   if (state === "manual") {
     return (
       <div className="fallback-note">
-        <p>Copy this and paste it into the feedback form:</p>
+        <p>
+          Copy this and paste it{" "}
+          <a
+            className="report-form-link"
+            href={REPORT_FORM_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            into the form
+          </a>
+          :
+        </p>
         <textarea
           className="report-dump"
           readOnly
