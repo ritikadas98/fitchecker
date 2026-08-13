@@ -2,7 +2,7 @@
 
 > Personalized clothing fit verdicts at the point of purchase, for Indian fashion shoppers on Myntra, AJIO, and H&M India.
 
-**[Live demo](https://fitcheck.ritikadas.in)** · **[Install v0.8.3](https://github.com/ritikadas98/fitchecker/releases/latest)** · **[About this project](#about-this-project)**
+**[Add to Chrome](https://chromewebstore.google.com/detail/fitcheck/cbphllbpaghgfibimahaoaefdfpmljlb)** · **[Live demo](https://fitcheck.ritikadas.in)** · **[About this project](#about-this-project)**
 
 ![FitCheck side panel showing a "Perfect fit" verdict on a real H&M India product page](docs/screenshots/hero.png)
 
@@ -32,7 +32,7 @@ Two paths to evaluate the product, depending on how much friction you're willing
 
 Open the [live demo](https://fitcheck.ritikadas.in) and click through ten real product fixtures across the three retailers. Enter your measurements once; the side panel runs the real fit math against each product's actual size chart. Pure browser, nothing to install.
 
-### 2. Chrome extension on real product pages (~2 minutes)
+### 2. Chrome extension on real product pages (~1 minute)
 
 Use the real extension on actual Myntra / AJIO / H&M India product pages.
 
@@ -40,13 +40,23 @@ Use the real extension on actual Myntra / AJIO / H&M India product pages.
 the side panel API and a Manifest V3 service worker, neither of which Firefox or
 Safari implement the same way, so it will not load there.
 
-1. Download `fitcheck-0.8.3.zip` from the [latest release](https://github.com/ritikadas98/fitchecker/releases/latest).
+1. **[Add to Chrome](https://chromewebstore.google.com/detail/fitcheck/cbphllbpaghgfibimahaoaefdfpmljlb)** from the Chrome Web Store.
+2. Pin FitCheck to your toolbar via the puzzle-piece menu.
+3. Open any product on [Myntra](https://www.myntra.com), [AJIO](https://www.ajio.com), or [H&M India](https://www2.hm.com/en_in) and click the FitCheck icon.
+
+<details>
+<summary>Loading it unpacked instead</summary>
+
+Only needed if you want to run a build that isn't the published one — a fork, a
+branch, or a local change.
+
+1. Download `fitcheck-0.8.3.zip` from the [latest release](https://github.com/ritikadas98/fitchecker/releases/latest), or run `npm run build` for `dist/`.
 2. Unzip the archive anywhere on your machine.
 3. Open `chrome://extensions` in Chrome.
 4. Toggle **Developer mode** ON (top right).
 5. Click **Load unpacked** and select the unzipped folder.
-6. Pin FitCheck to your toolbar via the puzzle-piece menu.
-7. Open any product on [Myntra](https://www.myntra.com), [AJIO](https://www.ajio.com), or [H&M India](https://www2.hm.com/en_in) and click the FitCheck icon.
+
+</details>
 
 ## How it works
 
@@ -159,7 +169,7 @@ generated manifest and into the content script's `[FitCheck] content script v…
 `npm run package` refuses to build a zip if the two ever disagree. Bump `package.json`,
 run `npm run package`, tag, upload — nothing else to keep in step.
 
-After `npm run build`, follow steps 3–7 of the **install** section above, pointing **Load unpacked** at the `dist/` folder.
+After `npm run build`, load it via **Loading it unpacked instead** in the Try it section above, pointing **Load unpacked** at the `dist/` folder.
 
 ### Regression suite
 
