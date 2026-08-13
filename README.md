@@ -2,7 +2,7 @@
 
 > Personalized clothing fit verdicts at the point of purchase, for Indian fashion shoppers on Myntra, AJIO, and H&M India.
 
-**[Live demo](https://fitcheck-demo.netlify.app)** · **[Install v0.8.3](https://github.com/ritikadas98/fitchecker/releases/latest)** · **[About this project](#about-this-project)**
+**[Live demo](https://fitcheck.ritikadas.in)** · **[Install v0.8.3](https://github.com/ritikadas98/fitchecker/releases/latest)** · **[About this project](#about-this-project)**
 
 ![FitCheck side panel showing a "Perfect fit" verdict on a real H&M India product page](docs/screenshots/hero.png)
 
@@ -30,7 +30,7 @@ Two paths to evaluate the product, depending on how much friction you're willing
 
 ### 1. Interactive demo (no install, ~30 seconds)
 
-Open the [live demo](https://fitcheck-demo.netlify.app) and click through ten real product fixtures across the three retailers. Enter your measurements once; the side panel runs the real fit math against each product's actual size chart. Pure browser, nothing to install.
+Open the [live demo](https://fitcheck.ritikadas.in) and click through ten real product fixtures across the three retailers. Enter your measurements once; the side panel runs the real fit math against each product's actual size chart. Pure browser, nothing to install.
 
 ### 2. Chrome extension on real product pages (~2 minutes)
 
