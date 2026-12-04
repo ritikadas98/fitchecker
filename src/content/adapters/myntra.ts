@@ -196,6 +196,8 @@ function parseFromDOM(doc: Document, _url: string, hydrationDetail?: string): Ex
 
 function normalizeDimensionName(raw: string): Dimension | null {
   const s = raw.toLowerCase();
+  // "Sleeve Length" must not land on the length axis: it would overwrite Front Length.
+  if (s.includes("sleeve")) return null;
   if (s.includes("bust")) return "bust";
   if (s.includes("chest")) return "chest";
   if (s.includes("waist")) return "waist";
